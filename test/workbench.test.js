@@ -11,6 +11,7 @@ const { markdownToWorkbook, workbookToMarkdown } = require('../lib/markdown-conv
 const { opmlToWorkbook, workbookToOpml } = require('../lib/opml-converter');
 const { contentToWorkbook } = require('../lib/workbook-model');
 const { XmindToolError } = require('../lib/error-utils');
+const { htmlToPlainText } = require('../lib/html-text');
 
 let passed = 0;
 let failed = 0;
@@ -111,6 +112,7 @@ async function run() {
   assert(opmlWorkbook.sheets[0].rootTopic.title === 'Root', 'OPML root title imported');
   const opml = workbookToOpml(opmlWorkbook);
   assert(opml.includes('Leaf'), 'OPML export contains leaf');
+  assert(htmlToPlainText('<p>safe</p><script>alert(1)</script>') === 'safealert(1)', 'HTML note plain-text fallback strips tags without regex sanitization');
 
   let overwriteFailed = false;
   try {
