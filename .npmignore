@@ -1,0 +1,9 @@
+.claude/
+.codegraph/
+.gitnexus/
+.github/
+AGENTS.md
+CLAUDE.md
+test/
+*.log
+*.tmp

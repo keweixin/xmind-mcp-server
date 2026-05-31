@@ -1,0 +1,21 @@
+version: 2
+updates:
+  - package-ecosystem: npm
+    directory: /
+    schedule:
+      interval: weekly
+    open-pull-requests-limit: 5
+    groups:
+      mcp-runtime:
+        patterns:
+          - "@modelcontextprotocol/*"
+          - "zod"
+      archive-and-converters:
+        patterns:
+          - "adm-zip"
+          - "archiver"
+          - "fast-xml-parser"
+  - package-ecosystem: github-actions
+    directory: /
+    schedule:
+      interval: weekly

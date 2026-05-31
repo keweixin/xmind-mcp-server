@@ -1,14 +1,14 @@
 {
   "name": "xmind-mcp-server",
-  "version": "2.0.0",
-  "description": "MCP server for generating professional XMind mind map files with 15 structure types, 10 themes, relationships, boundaries, callouts, rich notes, and HSL color engine",
+  "version": "2.1.0",
+  "description": "Local-file-first MCP server for creating, reading, editing, importing, and exporting professional XMind mind map files",
   "main": "index.js",
   "bin": {
     "xmind-mcp-server": "./index.js"
   },
   "scripts": {
     "start": "node index.js",
-    "test": "node test/test.js"
+    "test": "node test/test.js && node test/workbench.test.js"
   },
   "keywords": [
     "mcp",
@@ -23,13 +23,19 @@
   ],
   "author": "",
   "license": "MIT",
+  "homepage": "https://github.com/keweixin/xmind-mcp-server#readme",
+  "bugs": {
+    "url": "https://github.com/keweixin/xmind-mcp-server/issues"
+  },
   "repository": {
     "type": "git",
-    "url": "https://github.com/nicepkg/xmind-mcp-server"
+    "url": "https://github.com/keweixin/xmind-mcp-server"
   },
   "dependencies": {
     "@modelcontextprotocol/sdk": "^1.12.1",
+    "adm-zip": "^0.5.17",
     "archiver": "^7.0.1",
+    "fast-xml-parser": "^5.8.0",
     "zod": "^3.24.0"
   },
   "engines": {

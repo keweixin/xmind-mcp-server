@@ -1,65 +1,49 @@
 # xmind-mcp-server
 
-An [MCP (Model Context Protocol)](https://modelcontextprotocol.io/) server for generating professional XMind mind map files. Works with Claude Code, Cursor, VS Code Copilot, Windsurf, and any MCP-compatible AI tool.
+[![test](https://github.com/keweixin/xmind-mcp-server/actions/workflows/test.yml/badge.svg)](https://github.com/keweixin/xmind-mcp-server/actions/workflows/test.yml)
+[![CodeQL](https://github.com/keweixin/xmind-mcp-server/actions/workflows/codeql.yml/badge.svg)](https://github.com/keweixin/xmind-mcp-server/actions/workflows/codeql.yml)
+[![npm version](https://img.shields.io/npm/v/xmind-mcp-server.svg)](https://www.npmjs.com/package/xmind-mcp-server)
+[![license](https://img.shields.io/github/license/keweixin/xmind-mcp-server.svg)](LICENSE)
+
+Local-file-first [MCP (Model Context Protocol)](https://modelcontextprotocol.io/) server for creating, reading, editing, importing, and exporting XMind `.xmind` files.
+
+This project focuses on local XMind files. Xmind's official MCP integration is useful for cloud files and OAuth-backed workflows; this server is designed for agents that need deterministic file output, local round-trips, batch edits, and offline-friendly automation.
 
 ## Features
 
-- **15 Structure Types** — Mind map, logic chart, org chart, fishbone, tree, spreadsheet, clockwise, brace, tile, and more
-- **10 Built-in Themes** — Spectrum, Charcoal, Snowy Mountain, Neon, Sakura, Ocean, Forest, Sunset, Minimal, Professional
-- **HSL Color Engine** — Professional gradient color inheritance with automatic contrast text
-- **6 Levels Deep** — Support for complex topic hierarchies with depth-aware styling
-- **Relationships** — Cross-branch connections with labels between any topics
-- **Boundaries** — Visual grouping boxes around sibling topics
-- **Callouts** — Floating annotations on important topics
-- **Rich Notes** — Plain text and HTML formatted notes
-- **Markers** — 50+ markers: priority, task progress, flags, stars, people, symbols, emojis
-- **Legend** — Auto-generated marker explanation legend
-- **Mixed Structures** — Different structure types at different branches in the same map
-- **XMind Zen Format** — Generates modern XMind 2020+ format (content.json)
+- Create modern XMind 2020+ `.xmind` files from simple trees or normalized workbook JSON.
+- Open existing `.xmind` files and return sheets, stable topic IDs, relationships, attachments, and feature metadata.
+- Save normalized workbooks back to `.xmind` with atomic writes and manifest-aware attachment packaging.
+- Apply dry-run or saved patch operations: add, update, delete, move, reorder topics; edit labels, notes, links, tasks, boundaries, summaries, and relationships.
+- Import/export Markdown headings and OPML 2.0 outlines.
+- Preserve unknown XMind extensions during read/write when the native format is not fully editable.
+- Keep the legacy `generate_xmind`, `list_themes`, `get_structure_types`, `get_marker_catalog`, and `validate_tree` tools.
 
-## Quick Start
-
-### Install
+## Install
 
 ```bash
-git clone https://github.com/nicepkg/xmind-mcp-server.git
+git clone https://github.com/keweixin/xmind-mcp-server.git
 cd xmind-mcp-server
 npm install
+npm test
 ```
 
-### Configure with Claude Code
+## Configure
 
-Add to your `~/.claude/mcp-configs/mcp-servers.json`:
+Claude Code / Cursor / Windsurf:
 
 ```json
 {
   "mcpServers": {
     "xmind-server": {
       "command": "node",
-      "args": ["/path/to/xmind-mcp-server/index.js"]
+      "args": ["/absolute/path/to/xmind-mcp-server/index.js"]
     }
   }
 }
 ```
 
-### Configure with Cursor
-
-Create `.cursor/mcp.json` in your project:
-
-```json
-{
-  "mcpServers": {
-    "xmind-server": {
-      "command": "node",
-      "args": ["/path/to/xmind-mcp-server/index.js"]
-    }
-  }
-}
-```
-
-### Configure with VS Code Copilot
-
-Add to `.vscode/mcp.json`:
+VS Code Copilot:
 
 ```json
 {
@@ -67,28 +51,13 @@ Add to `.vscode/mcp.json`:
     "xmind-server": {
       "type": "stdio",
       "command": "node",
-      "args": ["/path/to/xmind-mcp-server/index.js"]
+      "args": ["/absolute/path/to/xmind-mcp-server/index.js"]
     }
   }
 }
 ```
 
-### Configure with Windsurf
-
-Add to `.windsurf/mcp.json`:
-
-```json
-{
-  "mcpServers": {
-    "xmind-server": {
-      "command": "node",
-      "args": ["/path/to/xmind-mcp-server/index.js"]
-    }
-  }
-}
-```
-
-### Use with npx (no clone needed)
+Use with npx:
 
 ```json
 {
@@ -96,219 +65,154 @@ Add to `.windsurf/mcp.json`:
     "xmind-server": {
       "command": "npx",
       "args": ["-y", "xmind-mcp-server"]
+    }
   }
 }
 ```
 
-## Usage
+## Core Tools
 
-Once configured, just tell your AI:
+| Tool | Purpose |
+| --- | --- |
+| `generate_xmind` | Backward-compatible alias for `xmind_create`. |
+| `xmind_create` | Create a `.xmind` file from `tree` or normalized `workbook`. |
+| `xmind_open` | Read a local `.xmind` file into normalized workbook JSON. |
+| `xmind_save_as` | Save normalized workbook JSON to a `.xmind` file. |
+| `xmind_inspect` | Inspect zip entries, manifest, sheets, attachments, warnings, and support metadata. |
+| `xmind_apply_patch` | Apply batch patch operations with optional `dryRun`. |
+| `xmind_export_json` | Export workbook JSON for debugging or downstream processing. |
+| `xmind_to_markdown` / `xmind_import_markdown` | Convert between Markdown headings and XMind. |
+| `xmind_to_opml` / `xmind_import_opml` | Convert between OPML 2.0 and XMind. |
 
-```
-Generate a mind map about Machine Learning
-```
+## Atomic Edit Tools
 
-```
-Create an org chart for our team structure
-```
+These tools read `inputPath`, write a `-patched.xmind` copy by default, and only overwrite when `overwrite: true` is passed.
 
-```
-Make a fishbone diagram for root cause analysis of the production outage
-```
+- `xmind_add_topic`
+- `xmind_update_topic`
+- `xmind_delete_topic`
+- `xmind_move_topic`
+- `xmind_reorder_topic`
+- `xmind_set_markers`
+- `xmind_set_labels`
+- `xmind_set_notes`
+- `xmind_set_link`
+- `xmind_set_task`
+- `xmind_add_boundary`
+- `xmind_add_summary`
+- `xmind_attach_file`
+- `xmind_add_relationship`
+- `xmind_update_relationship`
+- `xmind_delete_relationship`
 
-The AI will automatically use the `generate_xmind` tool to create a professional `.xmind` file on your Desktop.
+## Workflow Tools
 
-## MCP Tools
+- `xmind_create_project_plan`
+- `xmind_create_meeting_map`
+- `xmind_create_research_map`
+- `xmind_refine_map`
 
-### `generate_xmind`
+These are convenience wrappers around the same workbook and patch engine.
 
-Generate an XMind mind map file from a structured tree.
-
-**Parameters:**
-
-| Parameter | Type | Required | Description |
-|-----------|------|----------|-------------|
-| `tree` | object | Yes | The mind map tree structure |
-| `outputPath` | string | No | Output .xmind file path (default: Desktop/\<title\>.xmind) |
-| `fontFamily` | string | No | Override font family (default: Microsoft YaHei) |
-| `relationships` | array | No | Cross-branch relationships |
-| `legend` | array | No | Marker legend entries |
-
-**Tree node structure:**
-
-```json
-{
-  "title": "Root Topic",
-  "structure": "map",
-  "theme": "spectrum",
-  "_ref": "optional-ref-id",
-  "markers": ["priority-1"],
-  "label": "tag",
-  "notes": { "plain": "Note text", "html": "<b>Rich</b> note" },
-  "href": "https://example.com",
-  "image": { "src": "attachments/img.png", "width": 200, "height": 150 },
-  "boundary": { "title": "Group Label" },
-  "callouts": [{ "title": "Important note", "marker": "symbol-exclam" }],
-  "folded": false,
-  "children": [...]
-}
-```
-
-**Example:**
+## Example
 
 ```json
 {
   "tree": {
     "title": "Project Plan",
-    "structure": "map",
+    "structure": "timeline",
     "theme": "ocean",
     "children": [
       {
-        "title": "Frontend",
-        "_ref": "frontend",
+        "id": "design",
+        "title": "Design",
         "markers": ["priority-1"],
-        "boundary": { "title": "Client Side" },
-        "children": [
-          {
-            "title": "React",
-            "notes": "v18 with TypeScript",
-            "children": [
-              { "title": "Components" },
-              { "title": "State Management" },
-              { "title": "Routing" }
-            ]
-          },
-          { "title": "Testing" }
-        ]
+        "task": { "progress": 50, "assignee": "Ada", "dueDate": "2026-06-15" },
+        "notes": "Wireframes and review",
+        "children": [{ "id": "review", "title": "Review" }]
       },
       {
-        "title": "Backend",
-        "_ref": "backend",
-        "markers": ["priority-2"],
-        "children": [
-          { "title": "API Design" },
-          { "title": "Database" }
-        ]
+        "id": "build",
+        "title": "Build",
+        "markers": ["task-start"]
       }
+    ],
+    "relationships": [
+      { "from": "design", "to": "build", "title": "hands off to" }
+    ],
+    "legend": [
+      { "markerId": "priority-1", "description": "High priority" }
     ]
   },
-  "relationships": [
-    { "from": "frontend", "to": "backend", "title": "API calls" }
-  ],
-  "legend": [
-    { "markerId": "priority-1", "description": "Critical" },
-    { "markerId": "priority-2", "description": "Important" }
-  ]
+  "outputPath": "C:/Users/you/Desktop/project-plan.xmind"
 }
 ```
 
-### `list_themes`
+## XMind Feature Support
 
-List all available themes with color previews.
+| Feature | Support |
+| --- | --- |
+| Multi-sheet workbooks | Supported |
+| Central topics, child topics, folded state, width | Supported |
+| Labels, plain/HTML notes, web/topic links | Supported |
+| Markers, legends, themes, structure classes | Supported |
+| Relationships, boundaries, callouts/detached topics | Supported |
+| Summary metadata | Supported via extension model |
+| Images and ordinary attachments | Supported and written to `manifest.json` |
+| Task metadata for project/Gantt-style data | Supported via extension model |
+| Sticker, equation, audio note, unknown custom extensions | Preserved when read from existing files; basic extension authoring is available |
+| Native PDF/PNG/SVG/Word/PPT/Excel rendering | Not implemented locally; use XMind desktop export or future GUI automation |
+| Xmind cloud/OAuth/recent online files | Out of scope for this local-file-first server |
 
-### `get_structure_types`
+## Structures and Catalogs
 
-List all 15 structure types with descriptions and use cases.
+Use `get_structure_types` and `get_marker_catalog` for current machine-readable catalogs. Supported structure IDs include:
 
-### `get_marker_catalog`
+`map`, `map.unbalanced`, `logic.right`, `logic.left`, `org-chart`, `org-chart.up`, `fishbone.left`, `fishbone.right`, `tree.right`, `tree.left`, `spreadsheet`, `matrix`, `timeline`, `timeline.vertical`, `tree-table`, `clockwise`, `anticlockwise`, `brace`, and `tile`.
 
-List all 50+ available markers organized by category.
+## Safety
 
-### `validate_tree`
+- Output paths must end in `.xmind`.
+- Existing files are not overwritten unless `overwrite: true`.
+- Attachment archive paths must stay inside the `.xmind` zip.
+- Attachments are capped at 25 MB each.
+- Patch operations reject duplicate topic IDs, deleting non-leaf topics without `deleteSubtree`, moving a topic into its own descendant, and broken relationship targets.
 
-Validate a tree structure for quality (depth, breadth, markers, etc.).
+## Development
 
-## Structure Types
+```bash
+npm install
+npm test
+```
 
-| ID | Name | Best For |
-|----|------|----------|
-| `map` | Mind Map (Center) | General knowledge mapping, brainstorming |
-| `map.unbalanced` | Mind Map (Unbalanced) | Asymmetric topics |
-| `logic.right` | Logic Chart (Right) | Outlines, decision trees, process flows |
-| `logic.left` | Logic Chart (Left) | RTL content |
-| `org-chart` | Organization Chart (Down) | Team structures, hierarchies |
-| `org-chart.up` | Organization Chart (Up) | Bottom-up reporting |
-| `fishbone.left` | Fishbone (Left) | Root cause analysis |
-| `fishbone.right` | Fishbone (Right) | Root cause analysis (right-aligned) |
-| `tree.right` | Tree (Right) | Document outlines, table of contents |
-| `tree.left` | Tree (Left) | RTL outlines |
-| `spreadsheet` | Spreadsheet | Feature comparison, criteria evaluation |
-| `clockwise` | Clockwise | Cyclical processes, time-based flows |
-| `anticlockwise` | Anti-clockwise | Reverse cyclical processes |
-| `brace` | Brace | Categorization, grouping |
-| `tile` | Tile | Comparison tables, dashboards |
+The test suite covers:
 
-**Mixed structures**: Set different `structure` on sub-topics. For example, root uses `map`, a "Team" branch uses `org-chart`, and a "Root Cause" branch uses `fishbone.left`.
-
-## Themes
-
-| Theme | Root Color | Branch Colors | Best For |
-|-------|-----------|---------------|----------|
-| **spectrum** | Dark | Rainbow 8-color | Universal |
-| **charcoal** | Deep navy | Muted grays/blues | Business |
-| **snowy-mountain** | Slate | Cool blues/teals | Academic |
-| **neon** | Black | Neon bright on dark | Tech |
-| **sakura** | Plum | Pink/rose | Elegant |
-| **ocean** | Deep blue | Blue spectrum | Business |
-| **forest** | Forest | Greens/earths | Education |
-| **sunset** | Crimson | Warm oranges/reds | Creative |
-| **minimal** | Dark | 3 shades of gray | Simple |
-| **professional** | Slate | Corporate blues | Formal |
-
-## Color System
-
-The HSL color engine automatically creates professional gradient effects:
-
-- **L1 branches**: Full branch color (bold, with shadow)
-- **L2 nodes**: Branch color +12% lightness
-- **L3 nodes**: Branch color +22% lightness, -10% saturation
-- **L4+ nodes**: Branch color +32% lightness, -15% saturation
-- **Text color**: Auto-calculated for contrast (white on dark, dark on light)
-
-## Markers
-
-| Category | Markers |
-|----------|---------|
-| Priority | `priority-1` through `priority-9` |
-| Task | `task-start`, `task-quarter`, `task-half`, `task-three-quarters`, `task-done` |
-| Smiley | `smile-laugh`, `smile-smile`, `smile-neutral`, `smile-cry`, `smile-angry` |
-| Flags | `flag-red`, `flag-blue`, `flag-green`, `flag-orange`, `flag-purple`, `flag-yellow` |
-| Stars | `star-red`, `star-blue`, `star-green`, `star-orange`, `star-purple`, `star-yellow` |
-| People | `people-red`, `people-blue`, `people-green`, `people-orange`, `people-purple` |
-| Arrows | `arrow-up`, `arrow-down`, `arrow-left`, `arrow-right` |
-| Symbols | `symbol-exclam`, `symbol-question`, `symbol-info`, `symbol-wait` |
-| Other | `heart-red`, `lightbulb`, `lock`, `key`, `calendar`, `email`, `phone`, `clip`, `link` |
+- Legacy color/theme/tree validation behavior.
+- Attachment packaging and manifest entries.
+- `.xmind` read/inspect round-trips.
+- Patch operations and conflict errors.
+- Markdown and OPML import/export.
+- Path overwrite safety.
 
 ## Architecture
 
-```
+```text
 xmind-mcp-server/
-├── index.js              # MCP server entry (stdio transport, 5 tools)
+├── index.js                  # stdio MCP entrypoint
 ├── lib/
-│   ├── color-engine.js   # HSL color math, gradient generation
-│   ├── id-generator.js   # UUID generation
-│   ├── packager.js       # ZIP assembly (content.json + metadata.json + manifest.json)
-│   ├── style-engine.js   # Structure resolution, markers, rich notes, images
-│   ├── theme-engine.js   # Theme loading, style application per depth level
-│   ├── tree-builder.js   # Simplified tree → XMind Zen JSON conversion
-│   └── validator.js      # Tree structure validation
-└── themes/               # 10 theme definition modules
-    ├── spectrum.js
-    ├── charcoal.js
-    ├── ...
-    └── professional.js
+│   ├── mcp-tools.js          # MCP tool registration and handlers
+│   ├── workbook-model.js     # normalized Workbook -> Sheet -> Topic model
+│   ├── xmind-reader.js       # zip/content/manifest reader
+│   ├── packager.js           # zip writer and attachment manifest support
+│   ├── patch-engine.js       # batch and atomic edit operations
+│   ├── markdown-converter.js # Markdown import/export
+│   ├── opml-converter.js     # OPML import/export
+│   ├── catalogs.js           # structure and marker catalogs
+│   └── ...
+└── test/
+    ├── test.js
+    └── workbench.test.js
 ```
-
-**How it works:**
-
-```
-AI generates simplified tree → MCP server converts to XMind Zen JSON
-                                → Applies theme + HSL colors
-                                → Packages as .xmind ZIP
-                                → Saves to Desktop
-```
-
-The AI only needs to produce a simple tree structure — the server handles all XMind format details, styling, and file packaging.
 
 ## Requirements
 

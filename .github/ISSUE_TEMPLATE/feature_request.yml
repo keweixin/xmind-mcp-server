@@ -1,0 +1,38 @@
+name: Feature request
+description: Suggest an XMind feature, MCP tool, import/export format, or workflow.
+title: "feat: "
+labels: ["enhancement", "needs-triage"]
+body:
+  - type: textarea
+    id: problem
+    attributes:
+      label: Problem
+      description: What user workflow should this improve?
+    validations:
+      required: true
+  - type: textarea
+    id: proposal
+    attributes:
+      label: Proposed solution
+      description: Describe the tool, behavior, or XMind feature support you want.
+    validations:
+      required: true
+  - type: dropdown
+    id: area
+    attributes:
+      label: Area
+      options:
+        - MCP tool interface
+        - XMind file read/write
+        - Patch/edit workflow
+        - Markdown/OPML/import/export
+        - Theme/structure/marker support
+        - Documentation
+        - Other
+    validations:
+      required: true
+  - type: textarea
+    id: examples
+    attributes:
+      label: Example input or prompt
+      description: Include a realistic prompt or JSON input if useful.

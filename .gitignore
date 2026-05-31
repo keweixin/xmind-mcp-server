@@ -1,4 +1,9 @@
 node_modules/
+.claude/
+.codegraph/
+.gitnexus/
+AGENTS.md
+CLAUDE.md
 *.log
 .DS_Store
 Thumbs.db
