@@ -1,5 +1,37 @@
 # Contributing
 
+Thanks for helping improve `xmind-mcp-server`. The project is a local-file-first MCP server, so changes should preserve safe local file behavior, stable MCP tool contracts, and valid `.xmind` archives.
+
+## Development Setup
+
+```bash
+npm install
+npm test
+```
+
+Before opening a PR, run:
+
+```bash
+npm test
+npm pack --dry-run
+```
+
+## Contribution Areas
+
+- MCP tools: add or refine tools in `lib/mcp-tools.js`.
+- Workbook model: keep normalized `Workbook -> Sheet -> Topic` behavior in `lib/workbook-model.js` backwards compatible.
+- File IO: keep `.xmind` zip writing atomic and manifest-aware in `lib/packager.js`.
+- Import/export: add converters without changing existing Markdown/OPML output unexpectedly.
+- XMind feature support: if exact native format is uncertain, prefer read-preserve-write and document `supportLevel: "preserved"`.
+
+## Pull Request Checklist
+
+- Keep existing public tool names compatible.
+- Add tests for new behavior in `test/workbench.test.js` or `test/test.js`.
+- Validate negative cases for path safety, invalid archives, patch conflicts, or broken relationships where relevant.
+- Update `README.md` when tool behavior or support level changes.
+- Do not commit generated `.xmind` files, local indexes, secrets, or `node_modules`.
+
 ## Adding a New Theme
 
 1. Create `themes/your-theme.js`:
@@ -48,9 +80,9 @@ module.exports = {
 
 ## Adding a New Structure Type
 
-1. Add the mapping in `lib/style-engine.js` `VALID_STRUCTURES`
-2. Add the enum value in `index.js` `treeSchema.structure`
-3. Add the description in `get_structure_types` tool
+1. Add the structure metadata in `lib/catalogs.js`.
+2. Confirm `resolveStructureClass` in `lib/style-engine.js` resolves it.
+3. Add or update tests that prove the structure is listed and serializes correctly.
 4. Run tests and submit a PR
 
 ## Running Tests

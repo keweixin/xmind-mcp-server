@@ -1,0 +1,8 @@
+blank_issues_enabled: false
+contact_links:
+  - name: Questions and ideas
+    url: https://github.com/keweixin/xmind-mcp-server/discussions
+    about: Use Discussions for usage questions, examples, and roadmap ideas.
+  - name: Security issue
+    url: https://github.com/keweixin/xmind-mcp-server/security/advisories/new
+    about: Please report vulnerabilities privately.
