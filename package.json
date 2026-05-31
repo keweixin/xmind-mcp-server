@@ -34,7 +34,7 @@
   "dependencies": {
     "@modelcontextprotocol/sdk": "^1.12.1",
     "adm-zip": "^0.5.17",
-    "archiver": "^7.0.1",
+    "archiver": "^8.0.0",
     "fast-xml-parser": "^5.8.0",
     "zod": "^3.24.0"
   },
