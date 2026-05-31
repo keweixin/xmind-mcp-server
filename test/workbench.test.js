@@ -113,6 +113,7 @@ async function run() {
   const opml = workbookToOpml(opmlWorkbook);
   assert(opml.includes('Leaf'), 'OPML export contains leaf');
   assert(htmlToPlainText('<p>safe</p><script>alert(1)</script>') === 'safealert(1)', 'HTML note plain-text fallback strips tags without regex sanitization');
+  assert(htmlToPlainText('<p>A &amp; B</p>') === 'A &amp; B', 'HTML note plain-text fallback does not unescape entities');
 
   let overwriteFailed = false;
   try {
