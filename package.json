@@ -32,11 +32,11 @@
     "url": "https://github.com/keweixin/xmind-mcp-server"
   },
   "dependencies": {
-    "@modelcontextprotocol/sdk": "^1.12.1",
+    "@modelcontextprotocol/sdk": "^1.30.0",
     "adm-zip": "^0.5.17",
     "archiver": "^7.0.1",
     "fast-xml-parser": "^5.8.0",
-    "zod": "^3.24.0"
+    "zod": "^4.4.3"
   },
   "engines": {
     "node": ">=18"
